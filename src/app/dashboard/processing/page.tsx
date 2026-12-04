@@ -12,73 +12,25 @@ import {
   Legend,
   Cell,
 } from "recharts";
-import {
-  Cpu,
-  Layers,
-  Sparkles,
-  Filter,
-  Trash2,
-  Gauge,
-} from "lucide-react";
-import { PROCESSING_LINES, REPORT_META } from "@/data/reportData";
+import { PROCESSING_LINES } from "@/data/reportData";
 
 const fmt = (n: number) => Math.round(n).toLocaleString("fa-IR");
+const RECOVERY_COLORS = ["#0284c7", "#059669", "#4f46e5", "#d97706", "#7c3aed"];
 
-const RECOVERY_COLORS = ["#38bdf8", "#34d399", "#818cf8", "#f59e0b", "#a78bfa"];
-
-interface TooltipEntry {
-  name?: string;
-  value?: number | string;
-  color?: string;
-}
-
-function ProcessingTooltip({
-  active,
-  payload,
-  label,
-  unit = "تن",
-}: {
-  active?: boolean;
-  payload?: TooltipEntry[];
-  label?: string;
-  unit?: string;
-}) {
-  if (!active || !payload || payload.length === 0) return null;
-  return (
-    <div className="glass-panel rounded-xl px-3.5 py-2.5 border border-sky-500/30 text-right shadow-2xl">
-      <div className="text-xs font-bold text-sky-300 mb-1.5">{label}</div>
-      <div className="space-y-1">
-        {payload.map((item, idx) => (
-          <div key={idx} className="flex items-center justify-between gap-4 text-[11px]">
-            <span className="text-slate-300">{item.name}:</span>
-            <span className="font-extrabold" style={{ color: item.color ?? "#fff" }}>
-              {typeof item.value === "number"
-                ? `${item.value.toLocaleString("fa-IR")} ${unit}`
-                : item.value}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export default function ProcessingLinesPage() {
+export default function ProcessingPage() {
   const [selectedLine, setSelectedLine] = useState<string>("all");
 
-  const activeLines = useMemo(() => {
-    if (selectedLine === "all") return PROCESSING_LINES;
-    return PROCESSING_LINES.filter((l) => l.short === selectedLine);
-  }, [selectedLine]);
+  const activeLines = useMemo(
+    () => (selectedLine === "all" ? PROCESSING_LINES : PROCESSING_LINES.filter((l) => l.short === selectedLine)),
+    [selectedLine]
+  );
 
   const totals = useMemo(() => {
     const charged = activeLines.reduce((s, l) => s + l.charged, 0);
     const highGrade = activeLines.reduce((s, l) => s + l.highGrade, 0);
     const lowGrade = activeLines.reduce((s, l) => s + l.lowGrade, 0);
     const tailings = activeLines.reduce((s, l) => s + l.tailings, 0);
-    const highPct = charged > 0 ? (highGrade / charged) * 100 : 0;
-    const totalProductPct = charged > 0 ? ((highGrade + lowGrade) / charged) * 100 : 0;
-    return { charged, highGrade, lowGrade, tailings, highPct, totalProductPct };
+    return { charged, highGrade, lowGrade, tailings };
   }, [activeLines]);
 
   const allTotals = useMemo(() => {
@@ -91,39 +43,26 @@ export default function ProcessingLinesPage() {
 
   return (
     <div className="space-y-6">
-      {/* هدر و فیلتر خطوط */}
-      <section className="glass-panel rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border border-indigo-500/20">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-indigo-300">
-            <Cpu className="w-4 h-4" />
-            <span>خطوط فرآوری و دانه‌بندی سنگ آهن • تا {REPORT_META.reportDate}</span>
-          </div>
-          <h2 className="text-xl font-black text-white mt-1">
-            پایش شارژ، محصول پرعیار، کم‌عیار و باطله (خطوط ۱، ۲، ۳، ۴ و ۶)
-          </h2>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5 bg-slate-950/70 p-1.5 rounded-2xl border border-slate-800">
+      {/* فیلتر خطوط */}
+      <section className="clean-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-base font-black text-slate-900">خطوط فرآوری و دانه‌بندی</h2>
+        <div className="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
           <button
             type="button"
             onClick={() => setSelectedLine("all")}
-            className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-              selectedLine === "all"
-                ? "bg-gradient-to-l from-indigo-500 to-sky-600 text-white shadow-md"
-                : "text-slate-400 hover:text-white"
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+              selectedLine === "all" ? "bg-slate-900 text-white" : "text-slate-600"
             }`}
           >
-            همه خطوط
+            همه
           </button>
           {PROCESSING_LINES.map((l) => (
             <button
               key={l.short}
               type="button"
               onClick={() => setSelectedLine(l.short)}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-                selectedLine === l.short
-                  ? "bg-gradient-to-l from-emerald-500 to-teal-600 text-white shadow-md"
-                  : "text-slate-400 hover:text-white"
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                selectedLine === l.short ? "bg-slate-900 text-white" : "text-slate-600"
               }`}
             >
               {l.short}
@@ -132,168 +71,94 @@ export default function ProcessingLinesPage() {
         </div>
       </section>
 
-      {/* ۴ کارت KPI سه‌بعدی */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="glass-panel card-3d rounded-2xl p-5 border-t-2 border-t-indigo-400/60">
-          <div className="flex items-center justify-between mb-2.5">
-            <span className="text-xs text-slate-400">تناژ شارژ شده</span>
-            <Layers className="w-5 h-5 text-indigo-400" />
-          </div>
-          <div className="text-2xl font-black text-white">
-            {fmt(totals.charged)} <span className="text-xs text-slate-400 font-normal">تن</span>
-          </div>
-          <div className="text-[11px] text-indigo-300 mt-1.5">
-            بیشترین ظرفیت: خط ۶ ({fmt(1505707)} تن)
-          </div>
+      {/* ۴ شاخص */}
+      <section className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="clean-card card-3d rounded-2xl p-5">
+          <div className="text-xs text-slate-500">شارژ شده</div>
+          <div className="text-xl font-black text-slate-900 mt-1">{fmt(totals.charged)} تن</div>
         </div>
-
-        <div className="glass-panel card-3d rounded-2xl p-5 border-t-2 border-t-emerald-400/60">
-          <div className="flex items-center justify-between mb-2.5">
-            <span className="text-xs text-slate-400">محصول پرعیار خروجی</span>
-            <Sparkles className="w-5 h-5 text-emerald-400" />
-          </div>
-          <div className="text-2xl font-black text-white">
-            {fmt(totals.highGrade)} <span className="text-xs text-slate-400 font-normal">تن</span>
-          </div>
-          <div className="text-[11px] text-emerald-300 mt-1.5">
-            نسبت به شارژ: {totals.highPct.toFixed(1)}٪
-          </div>
+        <div className="clean-card card-3d rounded-2xl p-5">
+          <div className="text-xs text-slate-500">محصول پرعیار</div>
+          <div className="text-xl font-black text-emerald-600 mt-1">{fmt(totals.highGrade)} تن</div>
         </div>
-
-        <div className="glass-panel card-3d rounded-2xl p-5 border-t-2 border-t-amber-400/60">
-          <div className="flex items-center justify-between mb-2.5">
-            <span className="text-xs text-slate-400">محصول کم‌عیار میانی</span>
-            <Filter className="w-5 h-5 text-amber-400" />
-          </div>
-          <div className="text-2xl font-black text-white">
-            {fmt(totals.lowGrade)} <span className="text-xs text-slate-400 font-normal">تن</span>
-          </div>
-          <div className="text-[11px] text-amber-300 mt-1.5">
-            کل محصول (پرعیار + کم‌عیار): {totals.totalProductPct.toFixed(1)}٪
-          </div>
+        <div className="clean-card card-3d rounded-2xl p-5">
+          <div className="text-xs text-slate-500">محصول کم‌عیار</div>
+          <div className="text-xl font-black text-amber-600 mt-1">{fmt(totals.lowGrade)} تن</div>
         </div>
-
-        <div className="glass-panel card-3d rounded-2xl p-5 border-t-2 border-t-rose-400/60">
-          <div className="flex items-center justify-between mb-2.5">
-            <span className="text-xs text-slate-400">مجموع باطله دانه‌بندی</span>
-            <Trash2 className="w-5 h-5 text-rose-400" />
-          </div>
-          <div className="text-2xl font-black text-white">
-            {fmt(totals.tailings)} <span className="text-xs text-slate-400 font-normal">تن</span>
-          </div>
-          <div className="text-[11px] text-rose-300 mt-1.5">
-            سهم باطله: {totals.charged > 0 ? ((totals.tailings / totals.charged) * 100).toFixed(1) : "0"}٪
-          </div>
+        <div className="clean-card card-3d rounded-2xl p-5">
+          <div className="text-xs text-slate-500">باطله</div>
+          <div className="text-xl font-black text-rose-600 mt-1">{fmt(totals.tailings)} تن</div>
         </div>
       </section>
 
-      {/* کارت‌های وضعیت هر خط با نوار تفکیک خروجی‌ها */}
-      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+      {/* کارت‌های ۵ خط با نوار تفکیک خروجی */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
         {PROCESSING_LINES.map((l) => {
           const totalOut = l.highGrade + l.lowGrade + l.tailings || 1;
-          const highW = (l.highGrade / totalOut) * 100;
-          const lowW = (l.lowGrade / totalOut) * 100;
-          const tailW = (l.tailings / totalOut) * 100;
           const active = selectedLine === l.short;
-
           return (
             <button
               key={l.line}
               type="button"
               onClick={() => setSelectedLine(active ? "all" : l.short)}
-              className={`text-right glass-panel card-3d rounded-2xl p-4 border transition cursor-pointer ${
-                active
-                  ? "border-sky-400/80 ring-2 ring-sky-500/25"
-                  : "border-slate-800/90 hover:border-indigo-400/40"
+              className={`text-right clean-card card-3d rounded-2xl p-4 cursor-pointer ${
+                active ? "ring-2 ring-sky-500 border-sky-400" : ""
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-black text-white">{l.line}</span>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-sky-500/15 text-sky-300">
+                <span className="text-sm font-black text-slate-900">{l.short}</span>
+                <span className="text-[10px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">
                   {l.sizes}
                 </span>
               </div>
-
-              <div className="text-xs text-slate-400 mb-3">
-                شارژ: <span className="font-bold text-white">{fmt(l.charged)} تن</span>
+              <div className="text-xs text-slate-500 mb-3">شارژ: {fmt(l.charged)} تن</div>
+              <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden flex mb-3">
+                <div className="bg-emerald-500 h-full" style={{ width: `${(l.highGrade / totalOut) * 100}%` }} />
+                <div className="bg-amber-400 h-full" style={{ width: `${(l.lowGrade / totalOut) * 100}%` }} />
+                <div className="bg-rose-500 h-full" style={{ width: `${(l.tailings / totalOut) * 100}%` }} />
               </div>
-
-              {/* نوار ترکیبی سهم خروجی‌ها */}
-              <div className="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden flex mb-3">
-                <div className="bg-emerald-400 h-full" style={{ width: `${highW}%` }} />
-                <div className="bg-amber-400 h-full" style={{ width: `${lowW}%` }} />
-                <div className="bg-rose-500 h-full" style={{ width: `${tailW}%` }} />
-              </div>
-
-              <div className="space-y-1 text-[11px]">
-                <div className="flex justify-between">
-                  <span className="text-emerald-400">● پرعیار</span>
-                  <span className="font-bold text-white">{fmt(l.highGrade)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-amber-300">● کم‌عیار</span>
-                  <span className="font-bold text-slate-200">{fmt(l.lowGrade)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-rose-400">● باطله</span>
-                  <span className="font-bold text-slate-300">{fmt(l.tailings)}</span>
-                </div>
-              </div>
-
-              <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
-                <span className="inline-flex items-center gap-1 text-slate-400">
-                  <Gauge className="w-3.5 h-3.5 text-sky-400" />
-                  بازیابی پرعیار
-                </span>
-                <span className="font-black text-sky-300">{l.recovery}٪</span>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-500">بازیابی پرعیار</span>
+                <span className="font-black text-sky-600">{l.recovery}٪</span>
               </div>
             </button>
           );
         })}
       </section>
 
-      {/* نمودارهای مقایسه خطوط */}
+      {/* نمودار ۱: مقایسه تناژ خطوط + نمودار ۲: رتبه‌بندی بازیابی پرعیار */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <div className="xl:col-span-8 glass-panel rounded-3xl p-6">
-          <h3 className="text-sm font-extrabold text-white mb-1">
-            مقایسه تناژ شارژ و خروجی‌های خطوط فرآوری
-          </h3>
-          <p className="text-[11px] text-slate-400 mb-5">مقایسه مستقیم ۵ خط دانه‌بندی (تن)</p>
+        <div className="xl:col-span-8 clean-card rounded-2xl p-6">
+          <h3 className="text-sm font-extrabold text-slate-900 mb-4">مقایسه تناژ خطوط ۱ تا ۶ (تن)</h3>
           <div className="h-80" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={PROCESSING_LINES}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                <XAxis dataKey="short" stroke="#94a3b8" fontSize={12} />
-                <YAxis stroke="#94a3b8" fontSize={11} />
-                <Tooltip content={<ProcessingTooltip unit="تن" />} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="short" stroke="#64748b" fontSize={12} />
+                <YAxis stroke="#64748b" fontSize={11} />
+                <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="charged" name="شارژ شده" fill="#6366f1" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="highGrade" name="محصول پرعیار" fill="#10b981" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="lowGrade" name="محصول کم‌عیار" fill="#f59e0b" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="tailings" name="باطله" fill="#f43f5e" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="charged" name="شارژ" fill="#4f46e5" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="highGrade" name="پرعیار" fill="#059669" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="lowGrade" name="کم‌عیار" fill="#d97706" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="tailings" name="باطله" fill="#e11d48" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="xl:col-span-4 glass-panel rounded-3xl p-6">
-          <h3 className="text-sm font-extrabold text-white mb-1">
-            درصد بازیابی پرعیار هر خط
-          </h3>
-          <p className="text-[11px] text-slate-400 mb-5">رتبه‌بندی راندمان تولید محصول پرعیار</p>
+        <div className="xl:col-span-4 clean-card rounded-2xl p-6">
+          <h3 className="text-sm font-extrabold text-slate-900 mb-4">بازیابی پرعیار هر خط (%)</h3>
           <div className="h-80" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={PROCESSING_LINES} layout="vertical" margin={{ left: 10 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                <XAxis type="number" domain={[0, 100]} stroke="#94a3b8" fontSize={11} />
-                <YAxis dataKey="short" type="category" stroke="#cbd5e1" fontSize={12} width={52} />
-                <Tooltip content={<ProcessingTooltip unit="٪" />} />
-                <Bar dataKey="recovery" name="بازیابی پرعیار" radius={[0, 8, 8, 0]}>
-                  {PROCESSING_LINES.map((entry, index) => (
-                    <Cell
-                      key={entry.short}
-                      fill={RECOVERY_COLORS[index % RECOVERY_COLORS.length]}
-                    />
+              <BarChart data={PROCESSING_LINES} layout="vertical">
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis type="number" domain={[0, 100]} stroke="#64748b" fontSize={11} />
+                <YAxis dataKey="short" type="category" stroke="#334155" fontSize={12} width={48} />
+                <Tooltip />
+                <Bar dataKey="recovery" name="بازیابی (%)" radius={[0, 8, 8, 0]}>
+                  {PROCESSING_LINES.map((entry, idx) => (
+                    <Cell key={entry.short} fill={RECOVERY_COLORS[idx % RECOVERY_COLORS.length]} />
                   ))}
                 </Bar>
               </BarChart>
@@ -302,49 +167,41 @@ export default function ProcessingLinesPage() {
         </div>
       </section>
 
-      {/* جدول کامل خطوط فرآوری */}
-      <section className="glass-panel rounded-3xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-800/80 flex items-center justify-between">
-          <h3 className="text-sm font-extrabold text-white">جدول تجمیعی خطوط فرآوری و دانه‌بندی</h3>
-          <span className="text-[11px] text-slate-400">واحد ارقام: تن متریک</span>
-        </div>
+      {/* جدول کامل با جمع کل */}
+      <section className="clean-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs sm:text-sm text-right">
-            <thead className="bg-slate-900/90 text-slate-400 text-xs">
+            <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
               <tr>
-                <th className="p-4">نام خط</th>
-                <th className="p-4">دانه‌بندی محصول</th>
-                <th className="p-4">تناژ شارژ شده</th>
-                <th className="p-4">محصول پرعیار</th>
-                <th className="p-4">محصول کم‌عیار</th>
-                <th className="p-4">باطله</th>
-                <th className="p-4">بازیابی پرعیار</th>
+                <th className="p-4">خط</th>
+                <th className="p-4">دانه‌بندی</th>
+                <th className="p-4">شارژ (تن)</th>
+                <th className="p-4">پرعیار (تن)</th>
+                <th className="p-4">کم‌عیار (تن)</th>
+                <th className="p-4">باطله (تن)</th>
+                <th className="p-4">بازیابی</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-slate-100">
               {PROCESSING_LINES.map((row) => (
-                <tr key={row.line} className="hover:bg-slate-800/35 transition">
-                  <td className="p-4 font-extrabold text-white">{row.line}</td>
-                  <td className="p-4 font-mono text-xs text-sky-300">{row.sizes}</td>
-                  <td className="p-4 font-bold text-indigo-300">{fmt(row.charged)}</td>
-                  <td className="p-4 font-bold text-emerald-400">{fmt(row.highGrade)}</td>
-                  <td className="p-4 font-bold text-amber-300">{fmt(row.lowGrade)}</td>
-                  <td className="p-4 font-bold text-rose-400">{fmt(row.tailings)}</td>
-                  <td className="p-4">
-                    <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300">
-                      {row.recovery}٪
-                    </span>
-                  </td>
+                <tr key={row.line} className="hover:bg-slate-50">
+                  <td className="p-4 font-bold text-slate-900">{row.line}</td>
+                  <td className="p-4 font-mono text-xs text-slate-500">{row.sizes}</td>
+                  <td className="p-4 font-semibold text-slate-800">{fmt(row.charged)}</td>
+                  <td className="p-4 font-bold text-emerald-600">{fmt(row.highGrade)}</td>
+                  <td className="p-4 text-amber-600">{fmt(row.lowGrade)}</td>
+                  <td className="p-4 text-rose-600">{fmt(row.tailings)}</td>
+                  <td className="p-4 font-bold text-sky-600">{row.recovery}٪</td>
                 </tr>
               ))}
-              <tr className="bg-slate-900/95 font-black text-white">
-                <td className="p-4">جمع کل ۵ خط</td>
-                <td className="p-4 text-slate-400">—</td>
-                <td className="p-4 text-indigo-300">{fmt(allTotals.charged)}</td>
-                <td className="p-4 text-emerald-400">{fmt(allTotals.highGrade)}</td>
-                <td className="p-4 text-amber-300">{fmt(allTotals.lowGrade)}</td>
-                <td className="p-4 text-rose-400">{fmt(allTotals.tailings)}</td>
-                <td className="p-4 text-sky-300">
+              <tr className="bg-slate-100/80 font-black text-slate-900">
+                <td className="p-4">جمع کل</td>
+                <td className="p-4">—</td>
+                <td className="p-4">{fmt(allTotals.charged)}</td>
+                <td className="p-4 text-emerald-700">{fmt(allTotals.highGrade)}</td>
+                <td className="p-4 text-amber-700">{fmt(allTotals.lowGrade)}</td>
+                <td className="p-4 text-rose-700">{fmt(allTotals.tailings)}</td>
+                <td className="p-4 text-sky-700">
                   {((allTotals.highGrade / allTotals.charged) * 100).toFixed(1)}٪
                 </td>
               </tr>

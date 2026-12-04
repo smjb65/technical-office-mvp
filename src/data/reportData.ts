@@ -4,48 +4,24 @@ export interface StaticUser {
   fullName: string;
   role: string;
   department: string;
-  badgeColor: string;
+  avatar: string;
 }
 
-export const STATIC_USERS: StaticUser[] = [
-  {
-    username: "ceo",
-    password: "123",
-    fullName: "مهندس مدیرعامل",
-    role: "مدیریت ارشد",
-    department: "هیئت مدیره",
-    badgeColor: "from-sky-500 to-indigo-600",
-  },
-  {
-    username: "tech",
-    password: "123",
-    fullName: "سرپرست دفتر فنی",
-    role: "مدیر دفتر فنی و مهندسی",
-    department: "دفتر فنی معدن و کارخانه",
-    badgeColor: "from-emerald-500 to-teal-600",
-  },
-  {
-    username: "qc",
-    password: "123",
-    fullName: "ناظر کنترل کیفیت",
-    role: "مسئول آزمایشگاه و باسکول",
-    department: "آژند همت توس",
-    badgeColor: "from-amber-500 to-orange-600",
-  },
-  {
-    username: "guest",
-    password: "123",
-    fullName: "کاربر نمایشی (MVP)",
-    role: "مشاهده‌گر مهمان",
-    department: "دسترسی نمایشی",
-    badgeColor: "from-violet-500 to-purple-600",
-  },
-];
+export const CEO_USER: StaticUser = {
+  username: "ceo",
+  password: "123",
+  fullName: "مدیرعامل",
+  role: "معادن سنگ آهن احیاء سپاهان",
+  department: "هیئت مدیره",
+  avatar: "/images/ceo-avatar.jpg",
+};
+
+export const STATIC_USERS: StaticUser[] = [CEO_USER];
 
 export const REPORT_META = {
-  brandName: "سامانه پایش دفتر فنی",
-  brandEn: "TECHNICAL OFFICE MES",
-  subtitle: "پایش یکپارچه معدن، خطوط فرآوری و کارخانه کنسانتره",
+  brandName: "احیاء سپاهان",
+  fullName: "معادن سنگ آهن احیاء سپاهان",
+  subtitle: "سامانه پایش دفتر فنی",
   reportDate: "۱۴۰۵/۰۹/۰۵",
   periodLabel: "فروردین تا ۵ آذر ۱۴۰۵",
   annualConcentratePlan: 2311000,
@@ -56,7 +32,6 @@ export const REPORT_META = {
   totalActiveDevices: 132,
 };
 
-// ساختار منوی استاتیک (الهام‌گرفته از گروه‌بندی منوی دنا صنعت)
 export interface StaticMenuGroup {
   id: string;
   title: string;
@@ -64,7 +39,6 @@ export interface StaticMenuGroup {
     id: string;
     href: string;
     label: string;
-    badge?: string;
     iconName: "wallboard" | "factory" | "processing" | "weighbridge" | "lab";
   }[];
 }
@@ -72,55 +46,25 @@ export interface StaticMenuGroup {
 export const STATIC_MENU_GROUPS: StaticMenuGroup[] = [
   {
     id: "executive",
-    title: "اتاق فرمان و پایش کلان",
+    title: "پایش کلان",
     items: [
-      {
-        id: "ceo-wallboard",
-        href: "/dashboard",
-        label: "اتاق فرمان مدیرعامل",
-        badge: "زنده",
-        iconName: "wallboard",
-      },
+      { id: "ceo-wallboard", href: "/dashboard", label: "داشبورد مدیرعامل", iconName: "wallboard" },
     ],
   },
   {
     id: "production",
-    title: "تولید و فرآوری کارخانه",
+    title: "تولید و فرآوری",
     items: [
-      {
-        id: "concentrate-factory",
-        href: "/dashboard/factory",
-        label: "کارخانه کنسانتره (فاز ۱ تا ۴)",
-        badge: "۴ فاز",
-        iconName: "factory",
-      },
-      {
-        id: "processing-lines",
-        href: "/dashboard/processing",
-        label: "خطوط فرآوری و دانه‌بندی",
-        badge: "۵ خط",
-        iconName: "processing",
-      },
+      { id: "concentrate-factory", href: "/dashboard/factory", label: "کارخانه کنسانتره", iconName: "factory" },
+      { id: "processing-lines", href: "/dashboard/processing", label: "خطوط فرآوری", iconName: "processing" },
     ],
   },
   {
     id: "logistics-qc",
-    title: "لجستیک، باسکول و کیفیت",
+    title: "لجستیک و کیفیت",
     items: [
-      {
-        id: "weighbridge-fleet",
-        href: "/dashboard/weighbridge",
-        label: "باسکول، فروش و پیمانکاران",
-        badge: "۸ باسکول",
-        iconName: "weighbridge",
-      },
-      {
-        id: "lab-qc",
-        href: "/dashboard/lab",
-        label: "آزمایشگاه و عیار (آژند همت توس)",
-        badge: "Fe / FeO",
-        iconName: "lab",
-      },
+      { id: "weighbridge-fleet", href: "/dashboard/weighbridge", label: "باسکول و پیمانکاران", iconName: "weighbridge" },
+      { id: "lab-qc", href: "/dashboard/lab", label: "آزمایشگاه عیار", iconName: "lab" },
     ],
   },
 ];
@@ -199,10 +143,10 @@ export const FACTORY_MONTHLY = [
   { month: "شهریور", feed: 279014, product: 182083, tailings: 96932 },
   { month: "مهر", feed: 280262, product: 186015, tailings: 94247 },
   { month: "آبان", feed: 302020, product: 194643, tailings: 107377 },
-  { month: "آذر (تا ۵ام)", feed: 40748, product: 26640, tailings: 14108 },
+  { month: "آذر", feed: 40748, product: 26640, tailings: 14108 },
 ];
 
-// شیت 05-کارخانه: روند روزانه ۱۵ روز اخیر (۲۲ آبان تا ۶ آذر ۱۴۰۵)
+// شیت 05-کارخانه: روند روزانه (۲۲ آبان تا ۵ آذر ۱۴۰۵)
 export const FACTORY_DAILY_RECENT = [
   { date: "08/22", feed: 11293, product: 7254, tailings: 4039, inFe: 52.69, outFe: 66.28, stopMin: 10 },
   { date: "08/23", feed: 9996, product: 6453, tailings: 3543, inFe: 53.17, outFe: 66.39, stopMin: 564 },
@@ -237,13 +181,13 @@ export const MINING_ZONES = [
   { zone: "کلاته قنبر", code: "GH", contractors: 6, devices: 11, separatorTons: 33667, share: 9.4 },
 ];
 
-// شیت 02-حمل و باربری: فروش کنسانتره به خریداران و خرید سنگ آهن
+// شیت 02-حمل و باربری: فروش و خرید
 export const SALES_BY_BUYER = [
   { buyer: "فولاد سنگان", tons: 132762 },
-  { buyer: "فولاد مبارکه (سنگان)", tons: 15987 },
+  { buyer: "فولاد مبارکه", tons: 15987 },
   { buyer: "فولاد غدیر ایرانیان", tons: 14443 },
   { buyer: "اپال پارسیان", tons: 13032 },
-  { buyer: "مجتمع فولاد خراسان", tons: 4180 },
+  { buyer: "فولاد خراسان", tons: 4180 },
 ];
 
 export const PURCHASES_BY_SELLER = [

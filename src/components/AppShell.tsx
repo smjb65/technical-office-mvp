@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Factory,
@@ -10,19 +10,11 @@ import {
   Scale,
   FlaskConical,
   LogOut,
-  Layers,
   Menu,
   X,
-  Search,
-  ChevronDown,
   Calendar,
-  Radio,
 } from "lucide-react";
-import {
-  REPORT_META,
-  STATIC_MENU_GROUPS,
-  StaticUser,
-} from "@/data/reportData";
+import { REPORT_META, STATIC_MENU_GROUPS, StaticUser } from "@/data/reportData";
 
 const ICON_MAP = {
   wallboard: LayoutDashboard,
@@ -32,38 +24,20 @@ const ICON_MAP = {
   lab: FlaskConical,
 };
 
-const PAGE_TITLES: Record<string, { title: string; subtitle: string }> = {
-  "/dashboard": {
-    title: "اتاق فرمان مدیرعامل",
-    subtitle: "پایش یکپارچه تولید، فرآوری، فروش و شاخص‌های کلیدی",
-  },
-  "/dashboard/factory": {
-    title: "کارخانه کنسانتره (فاز ۱ تا ۴)",
-    subtitle: "خوراک، محصول، باطله، عیار و تحلیل توقفات عملیاتی و مکانیکی",
-  },
-  "/dashboard/processing": {
-    title: "خطوط فرآوری و دانه‌بندی",
-    subtitle: "عملکرد خطوط ۱، ۲، ۳، ۴ و ۶ به تفکیک محصول پرعیار و کم‌عیار",
-  },
-  "/dashboard/weighbridge": {
-    title: "باسکول، حمل‌ونقل و پیمانکاران",
-    subtitle: "گزارش ۸ باسکول، فروش به فولادسازان و رتبه‌بندی پیمانکاران",
-  },
-  "/dashboard/lab": {
-    title: "آزمایشگاه و کنترل کیفیت عیار",
-    subtitle: "آنالیز روزانه Fe% و FeO% خوراک، محصول و باطله (آژند همت توس)",
-  },
+const PAGE_TITLES: Record<string, string> = {
+  "/dashboard": "داشبورد مدیرعامل",
+  "/dashboard/factory": "کارخانه کنسانتره",
+  "/dashboard/processing": "خطوط فرآوری",
+  "/dashboard/weighbridge": "باسکول و پیمانکاران",
+  "/dashboard/lab": "آزمایشگاه عیار",
 };
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-
   const [user, setUser] = useState<StaticUser | null>(null);
-  const [checkedAuth, setCheckedAuth] = useState(false);
+  const [ready, setReady] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const raw = localStorage.getItem("tech_office_mvp_user");
@@ -75,7 +49,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       const parsed = JSON.parse(raw) as StaticUser;
       Promise.resolve().then(() => {
         setUser(parsed);
-        setCheckedAuth(true);
+        setReady(true);
       });
     } catch {
       localStorage.removeItem("tech_office_mvp_user");
@@ -83,244 +57,152 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [router]);
 
-  const filteredGroups = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return STATIC_MENU_GROUPS;
-    return STATIC_MENU_GROUPS.map((g) => ({
-      ...g,
-      items: g.items.filter(
-        (item) =>
-          item.label.toLowerCase().includes(q) ||
-          (item.badge && item.badge.toLowerCase().includes(q)) ||
-          g.title.toLowerCase().includes(q)
-      ),
-    })).filter((g) => g.items.length > 0);
-  }, [searchQuery]);
-
-  const toggleGroup = (id: string) => {
-    setCollapsedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
   const handleLogout = () => {
     localStorage.removeItem("tech_office_mvp_user");
     router.push("/login");
   };
 
-  if (!checkedAuth || !user) {
-    return (
-      <div className="min-h-screen bg-[#050814] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-full border-2 border-sky-400/30 border-t-sky-400 animate-spin" />
-          <span className="text-xs text-slate-400">در حال بارگذاری اتاق فرمان...</span>
-        </div>
-      </div>
-    );
-  }
+  if (!ready || !user) return null;
 
-  const pageMeta = PAGE_TITLES[pathname] ?? {
-    title: REPORT_META.brandName,
-    subtitle: REPORT_META.subtitle,
-  };
+  const title = PAGE_TITLES[pathname] ?? REPORT_META.brandName;
 
-  const renderMenuContent = (isMobile = false) => (
+  const renderSidebar = (isMobile = false) => (
     <div className="flex flex-col h-full justify-between">
       <div>
-        {/* لوگو و برند */}
-        <div className="flex items-center justify-between pb-5 mb-5 border-b border-slate-800/80">
+        {/* لوگو */}
+        <div className="flex items-center justify-between pb-5 mb-5 border-b border-slate-200/80">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-sky-500/25">
-              <Layers className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+              <img
+                src="/images/logo.png"
+                alt={REPORT_META.brandName}
+                className="w-8 h-8 object-contain"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
             </div>
             <div>
-              <div className="font-black text-sm text-white leading-tight">
+              <div className="font-extrabold text-sm text-slate-900">
                 {REPORT_META.brandName}
               </div>
-              <div className="text-[10px] font-bold tracking-wider text-sky-400 mt-0.5">
-                {REPORT_META.brandEn}
-              </div>
+              <div className="text-[10px] text-slate-500">{REPORT_META.subtitle}</div>
             </div>
           </div>
           {isMobile && (
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white"
+              className="p-1.5 rounded-lg bg-slate-100 text-slate-600"
             >
               <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        {/* جستجوی سریع منو (سبک دنا صنعت) */}
-        <div className="relative mb-5">
-          <Search className="w-4 h-4 text-slate-400 absolute right-3 top-2.5" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="جستجو در منوها..."
-            className="w-full rounded-xl bg-slate-900/80 border border-slate-800 pr-9 pl-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-500/50 transition"
-          />
-        </div>
-
-        {/* گروه‌های منوی استاتیک */}
-        <nav className="space-y-4">
-          {filteredGroups.map((group) => {
-            const isCollapsed = Boolean(collapsedGroups[group.id]);
-            return (
-              <div key={group.id}>
-                <button
-                  type="button"
-                  onClick={() => toggleGroup(group.id)}
-                  className="w-full flex items-center justify-between px-2 mb-2 text-[11px] font-bold text-slate-400 hover:text-slate-200 transition cursor-pointer"
-                >
-                  <span>{group.title}</span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                      isCollapsed ? "rotate-90" : ""
-                    }`}
-                  />
-                </button>
-
-                {!isCollapsed && (
-                  <div className="space-y-1.5">
-                    {group.items.map((item) => {
-                      const Icon = ICON_MAP[item.iconName];
-                      const active = pathname === item.href;
-                      return (
-                        <Link
-                          key={item.id}
-                          href={item.href}
-                          onClick={() => isMobile && setMobileOpen(false)}
-                          className={`group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                            active
-                              ? "bg-gradient-to-l from-sky-500/20 via-blue-600/15 to-transparent text-sky-200 border border-sky-400/35 shadow-lg shadow-sky-500/10"
-                              : "text-slate-400 hover:text-white hover:bg-slate-800/50 border border-transparent"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span
-                              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition ${
-                                active
-                                  ? "bg-sky-500/25 text-sky-300"
-                                  : "bg-slate-800/70 text-slate-400 group-hover:text-sky-300"
-                              }`}
-                            >
-                              <Icon className="w-4 h-4" />
-                            </span>
-                            <span className="truncate">{item.label}</span>
-                          </div>
-                          {item.badge && (
-                            <span
-                              className={`text-[10px] px-2 py-0.5 rounded-md font-bold shrink-0 ${
-                                active
-                                  ? "bg-sky-500/25 text-sky-300"
-                                  : "bg-slate-800/80 text-slate-400"
-                              }`}
-                            >
-                              {item.badge}
-                            </span>
-                          )}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
+        {/* منو */}
+        <nav className="space-y-5">
+          {STATIC_MENU_GROUPS.map((group) => (
+            <div key={group.id}>
+              <div className="px-2 mb-2 text-[11px] font-bold text-slate-400">
+                {group.title}
               </div>
-            );
-          })}
-
-          {filteredGroups.length === 0 && (
-            <div className="text-center py-6 text-xs text-slate-500">
-              موردی با این عبارت پیدا نشد.
+              <div className="space-y-1">
+                {group.items.map((item) => {
+                  const Icon = ICON_MAP[item.iconName];
+                  const active = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      onClick={() => isMobile && setMobileOpen(false)}
+                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition ${
+                        active
+                          ? "bg-slate-900 text-white shadow-sm"
+                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
-          )}
+          ))}
         </nav>
       </div>
 
-      {/* کارت پروفایل کاربر و خروج */}
-      <div className="mt-6 glass-panel rounded-2xl p-4 border border-slate-800/90">
+      {/* پروفایل مدیرعامل با عکس آواتار */}
+      <div className="pt-4 mt-6 border-t border-slate-200/80">
         <div className="flex items-center gap-3 mb-3">
-          <div
-            className={`w-10 h-10 rounded-xl bg-gradient-to-br ${user.badgeColor} flex items-center justify-center text-white font-black text-sm shadow-md`}
-          >
-            {user.fullName.charAt(0)}
+          <div className="w-10 h-10 rounded-full bg-slate-200 border border-slate-300 overflow-hidden shrink-0 flex items-center justify-center text-xs font-bold text-slate-600">
+            <img
+              src={user.avatar}
+              alt={user.fullName}
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+            />
           </div>
           <div className="min-w-0">
-            <div className="text-xs font-extrabold text-white truncate">{user.fullName}</div>
-            <div className="text-[10px] text-slate-400 truncate">{user.role}</div>
+            <div className="text-xs font-bold text-slate-900 truncate">{user.fullName}</div>
+            <div className="text-[10px] text-slate-500 truncate">{user.role}</div>
           </div>
         </div>
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 text-xs font-bold transition cursor-pointer"
+          className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-semibold transition cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
-          <span>خروج از سامانه</span>
+          <span>خروج</span>
         </button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen flex bg-[#050814] tech-grid text-slate-100">
-      {/* سایدبار دسکتاپ */}
-      <aside className="hidden lg:block w-72 shrink-0 p-5 border-l border-slate-800/80 bg-[#070c1a]/90 backdrop-blur-2xl sticky top-0 h-screen overflow-y-auto">
-        {renderMenuContent(false)}
+    <div className="min-h-screen flex bg-[#f4f7fb] text-slate-900">
+      <aside className="hidden lg:block w-64 shrink-0 p-5 border-l border-slate-200/80 bg-white sticky top-0 h-screen overflow-y-auto">
+        {renderSidebar(false)}
       </aside>
 
-      {/* منوی کشویی موبایل */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] h-full p-5 bg-[#070c1a] border-l border-slate-800 overflow-y-auto">
-            {renderMenuContent(true)}
+          <aside className="relative z-10 w-64 max-w-[80vw] h-full p-5 bg-white border-l border-slate-200 overflow-y-auto">
+            {renderSidebar(true)}
           </aside>
         </div>
       )}
 
-      {/* بدنه اصلی */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* نوار بالای صفحه (سبک Wallboard دنا صنعت) */}
-        <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070c1a]/85 backdrop-blur-xl px-4 lg:px-8 py-3.5">
-          <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 px-4 lg:px-8 py-3.5">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="lg:hidden p-2 rounded-xl bg-slate-800/80 border border-slate-700/80 text-slate-200"
+                className="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700"
               >
                 <Menu className="w-5 h-5" />
               </button>
-              <div className="min-w-0">
-                <h1 className="text-base sm:text-lg font-black text-white truncate">
-                  {pageMeta.title}
-                </h1>
-                <p className="text-[11px] text-slate-400 truncate hidden sm:block">
-                  {pageMeta.subtitle}
-                </p>
-              </div>
+              <h1 className="text-base sm:text-lg font-extrabold text-slate-900">{title}</h1>
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0">
-              <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300">
-                <Calendar className="w-3.5 h-3.5 text-sky-400" />
-                <span>گزارش: {REPORT_META.reportDate}</span>
-              </div>
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-bold text-emerald-300">
-                <Radio className="w-3.5 h-3.5 animate-pulse" />
-                <span className="hidden sm:inline">پایش آنلاین (MVP)</span>
-                <span className="sm:hidden">آنلاین</span>
-              </div>
+            <div className="flex items-center gap-2 text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl">
+              <Calendar className="w-3.5 h-3.5 text-sky-600" />
+              <span>{REPORT_META.reportDate}</span>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>

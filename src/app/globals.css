@@ -1,63 +1,39 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
-  background-color: #050814;
-  color: #f8fafc;
+  background-color: #f4f7fb;
+  color: #0f172a;
   overflow-x: hidden;
 }
 
-/* کارت شیشه‌ای صنعتی مشابه پنل مانیتورینگ دنا صنعت */
-.glass-panel {
-  background: linear-gradient(155deg, rgba(15, 23, 42, 0.82), rgba(7, 11, 24, 0.94));
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  box-shadow:
-    0 24px 48px -24px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
-}
-
-/* افکت سه‌بعدی کارت‌ها */
-.card-3d {
-  transform-style: preserve-3d;
-  transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.3s ease,
-    box-shadow 0.35s ease;
+.clean-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 20px -8px rgba(15, 23, 42, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .card-3d:hover {
-  transform: perspective(1000px) translateY(-5px) rotateX(2deg) rotateY(-1.5deg);
-  border-color: rgba(56, 189, 248, 0.38);
-  box-shadow:
-    0 28px 60px -18px rgba(14, 165, 233, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transform: translateY(-3px);
+  border-color: #bae6fd;
+  box-shadow: 0 14px 30px -12px rgba(2, 132, 199, 0.14);
 }
 
-/* پس‌زمینه گرید مهندسی */
-.tech-grid {
-  background-image:
-    linear-gradient(to right, rgba(56, 189, 248, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-
-/* اسکرول‌بار اختصاصی */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #070b17;
+  background: #f1f5f9;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.25);
+  background: #cbd5e1;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.45);
+  background: #94a3b8;
 }
